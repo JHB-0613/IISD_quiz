@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+  /* Apply a saved light/dark override before first paint (shared with the quiz page). */
+  try {
+    var t = localStorage.getItem("iisd-theme");
+    if (t === "light" || t === "dark") {
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+    }
+  } catch (e) {}
+</script>
+<meta name="text-scale" content="scale">
+<title>서술형 대비 공부 정리</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1b1f24;
+    --muted: #5d6673;
+    --line: #dde1e6;
+    --accent: #3657d6;
+    --accent-weak: #e8edff;
+    --ok: #18794e;
+    --ok-weak: #e3f5ea;
+    --bad: #c4332b;
+    --bad-weak: #fde8e7;
+    --warn-weak: #fff4d6;
+    --warn: #8a5a00;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111418; --card: #1a1e24; --text: #e8ebef; --muted: #9aa3ae; --line: #2c323a;
+      --accent: #8aa2ff; --accent-weak: #232c4a; --ok: #4cc38a; --ok-weak: #15301f;
+      --bad: #ff7a70; --bad-weak: #3a1a18; --warn-weak: #332a12; --warn: #f2c35b;
+    }
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #111418; --card: #1a1e24; --text: #e8ebef; --muted: #9aa3ae; --line: #2c323a;
+    --accent: #8aa2ff; --accent-weak: #232c4a; --ok: #4cc38a; --ok-weak: #15301f;
+    --bad: #ff7a70; --bad-weak: #3a1a18; --warn-weak: #332a12; --warn: #f2c35b;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 64px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+  h1 { font-size: 1.35rem; margin: 0; line-height: 1.3; }
+  h2 { font-size: 1.2rem; margin: 0; line-height: 1.35; }
+  h3 { font-size: .98rem; margin: 18px 0 6px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 1.3em; }
+  li { margin: 3px 0; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 4px 0 0; }
+  a { color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .icon-btn, .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; min-width: 44px; padding: 8px 14px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--card);
+    font: inherit; font-weight: 600; color: inherit; text-decoration: none; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  :root[data-theme="dark"] .btn.primary { color: #0d1020; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #0d1020; } }
+  .btn:focus-visible, .icon-btn:focus-visible, .toc a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .head-actions { display: flex; gap: 8px; flex: none; }
+  .head-actions .btn { white-space: nowrap; }
+
+  /* Sticky table of contents */
+  .toc {
+    position: sticky; top: 0; z-index: 5;
+    margin: 0 -16px 14px; padding: 8px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a {
+    flex: none; display: inline-flex; align-items: center; min-height: 36px;
+    padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); text-decoration: none; font-size: .85rem; white-space: nowrap;
+  }
+
+  .pattern-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .week { font-size: .8rem; color: var(--muted); }
+  .en { font-size: .85rem; color: var(--muted); font-weight: 500; }
+  .def {
+    margin: 10px 0 4px; padding: 10px 12px;
+    background: var(--accent-weak); border-radius: 10px; font-weight: 600;
+  }
+  .def .en-def { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); margin-top: 4px; }
+
+  /* Simple flow diagram */
+  .flow { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .flow li {
+    margin: 0; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); font-size: .85rem;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .flow li.arrow { border: 0; background: none; padding: 0 2px; color: var(--muted); font-family: inherit; }
+  .flow li.loop { border-style: dashed; color: var(--muted); font-family: inherit; }
+
+  .kw { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+  .kw li {
+    margin: 0; padding: 2px 8px; border-radius: 6px; font-size: .8rem;
+    background: var(--bg); border: 1px solid var(--line);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  .pros-cons { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 8px; }
+  @media (min-width: 560px) { .pros-cons { grid-template-columns: 1fr 1fr; } }
+  .pros, .cons { border-radius: 10px; padding: 10px 12px; font-size: .92rem; }
+  .pros { background: var(--ok-weak); }
+  .cons { background: var(--bad-weak); }
+  .pros strong { color: var(--ok); }
+  .cons strong { color: var(--bad); }
+  .pros ul, .cons ul { margin-bottom: 0; }
+
+  .tip {
+    margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+    background: var(--warn-weak); font-size: .92rem;
+  }
+  .tip strong { color: var(--warn); }
+  .tip ul { margin-bottom: 0; }
+  q { quotes: "“" "”"; font-style: italic; }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .88em; background: var(--bg); border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; }
+
+  .practice { margin-top: 12px; display: flex; justify-content: flex-end; }
+
+  .table-wrap { overflow-x: auto; margin: 8px -4px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: .88rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+
+  .pick { list-style: none; padding: 0; margin: 8px 0 0; }
+  .pick li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+  .pick li:last-child { border-bottom: 0; }
+  .pick .ans { font-weight: 700; color: var(--accent); }
+  .foot { color: var(--muted); font-size: .85rem; text-align: center; margin-top: 18px; }
+</style>
+<style>
+  .type-grid { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 8px; }
+  @media (min-width: 560px) { .type-grid { grid-template-columns: 1fr 1fr 1fr; } }
+  .type { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); font-size: .9rem; }
+  .type b { display: block; margin-bottom: 4px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 34px; margin: 10px 0; }
+  .steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: 0;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: var(--card); font-size: .8rem; font-weight: 700;
+    display: grid; place-items: center;
+  }
+  .en-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line); font-size: .9rem; }
+  .en-box > strong { display: block; margin-bottom: 4px; }
+  .en-box ul { margin: 0; }
+  .en-box li { color: var(--muted); }
+  .check { list-style: none; padding: 0; }
+  .check li { padding: 6px 0 6px 28px; position: relative; border-bottom: 1px solid var(--line); }
+  .check li:last-child { border-bottom: 0; }
+  .check li::before { content: "☐"; position: absolute; left: 2px; top: 5px; color: var(--accent); }
+  .badge { display: inline-block; font-size: .72rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--accent-weak); color: var(--accent); vertical-align: middle; margin-left: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <h1>서술형 대비 공부 정리</h1>
+      <p class="sub">IISD 2026 Fall · 서술형 2문항 대비</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn" href="study.html">패턴 노트</a>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="다크 모드 전환">◐</button>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="목차">
+    <a href="#scope">시험 범위</a>
+    <a href="#howto">답안 쓰는 법</a>
+    <a href="#llm">LLM 기초</a>
+    <a href="#agent">Agent란</a>
+    <a href="#lg">LangGraph</a>
+    <a href="#patterns">패턴 설명</a>
+    <a href="#design">시나리오 설계</a>
+    <a href="#selfcheck">자가 점검</a>
+  </nav>
+
+  <!-- ================= Scope ================= -->
+  <section class="card" id="scope" aria-labelledby="h-scope">
+    <h2 id="h-scope">시험 범위 (Week 11 공지)</h2>
+    <p>공지 슬라이드에 나온 출제 주제는 4가지입니다.</p>
+    <ul>
+      <li><strong lang="en">Fundamentals of LLMs and tool use</strong>: LLM 기초와 도구 사용 (Week 3, 8)</li>
+      <li><strong lang="en">Agent and workflow patterns</strong>: 에이전트·워크플로우 패턴 (Week 9–11)</li>
+      <li><strong lang="en">Applying concepts to practical scenarios</strong>: 실제 상황에 개념 적용하기</li>
+      <li><strong lang="en">Understanding LangGraph code</strong>: LangGraph 코드 이해 (Week 7–8)</li>
+    </ul>
+    <p class="sub">객관식 16문항은 패턴 위주이고, 서술형 2문항은 위 4가지 중 어디서든 나올 수 있습니다. 시험 형식은 영어 출제, closed-book, 펜 지참입니다.</p>
+
+    <h3>예상 출제 유형 <span class="badge">추측</span></h3>
+    <p class="sub">공지에는 서술형 형식이 자세히 나와 있지 않습니다. 아래는 출제 주제를 보고 추측한 유형이에요.</p>
+    <div class="type-grid">
+      <div class="type"><b>① 개념 설명·비교형</b>두 개념의 차이, 장단점, 어떤 상황에 쓰는지 설명하기<br><span class="sub">예: Reflection과 Reflexion의 차이</span></div>
+      <div class="type"><b>② 시나리오 설계형</b>주어진 서비스에 맞는 패턴을 고르고 이유와 흐름 설명하기<br><span class="sub">강의에서 가장 강조한 “적용”</span></div>
+      <div class="type"><b>③ LangGraph 동작 설명형</b>코드나 그래프를 보고 state가 어떻게 바뀌는지, 왜 오류가 나는지 설명하기</div>
+    </div>
+  </section>
+
+  <!-- ================= How to write ================= -->
+  <section class="card" id="howto" aria-labelledby="h-howto">
+    <h2 id="h-howto">서술형 답안 쓰는 법</h2>
+    <p>어떤 문제든 아래 순서로 쓰면 빠뜨리는 내용이 줄어듭니다.</p>
+    <ol class="steps">
+      <li><strong>정의:</strong> 개념을 한 문장으로 정의합니다.</li>
+      <li><strong>작동 방식:</strong> 흐름(노드 → 노드)이나 동작을 2–3문장으로 설명합니다. LangGraph 용어(state, node, edge, reducer, Command 등)를 정확히 씁니다.</li>
+      <li><strong>이유와 트레이드오프:</strong> 왜 이 방법을 쓰는지, 어떤 비용이나 한계가 있는지 적습니다. 장점만 쓰면 점수가 깎이기 쉽습니다.</li>
+      <li><strong>예시:</strong> 강의 예시(triage agent, 과제 병렬 채점, UX/IX/AI/Eval 에이전트 등)나 문제 상황에 맞춘 예를 하나 붙입니다.</li>
+    </ol>
+    <div class="tip"><strong>영어로 답할 경우</strong>
+      <ul>
+        <li>시험이 영어로 나오니 답도 영어로 써야 할 수 있습니다. 아래 각 섹션의 <strong>“영어 핵심 문장”</strong>을 외워 두면 바로 쓸 수 있어요.</li>
+        <li>긴 문장보다 짧고 정확한 문장 여러 개가 안전합니다. 용어는 강의 슬라이드 표현을 그대로 쓰세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= LLM basics ================= -->
+  <section class="card" id="llm" aria-labelledby="h-llm">
+    <div class="pattern-head">
+      <h2 id="h-llm">주제 1. LLM 기초</h2>
+      <span class="week">Week 3</span>
+    </div>
+
+    <h3>LLM이란</h3>
+    <ul>
+      <li>대량의 텍스트로 학습해서, 입력 문장 다음에 올 <strong>단어(토큰)를 예측</strong>하고 이를 반복해 문장을 만듭니다. (예: “I want to eat” → pizza → for → dinner)</li>
+      <li><strong>LLM은 이전 대화를 기억하지 못합니다.</strong> 오직 지금 입력으로 받은 <code>messages</code> 안의 내용만 봅니다.</li>
+      <li>기억하게 하려면 대화 기록 전체를 messages 리스트에 쌓아서 <strong>매번 같이 보내야</strong> 합니다.</li>
+      <li><strong>role</strong>은 누가 쓴 메시지인지 알려줍니다: <code>system</code>(설정), <code>user</code>(사용자), <code>assistant</code>(AI).</li>
+    </ul>
+
+    <h3>System prompt의 6가지 구성요소</h3>
+    <p>system prompt는 이후 모든 응답에 영향을 줍니다.</p>
+    <ul>
+      <li><strong>Role</strong>: 어떤 AI인지 (예: 미슐랭 셰프)</li>
+      <li><strong>Personality</strong>: 말투와 태도</li>
+      <li><strong>Purpose</strong>: 집중할 작업</li>
+      <li><strong>Rules</strong>: 해야 할 것과 하면 안 되는 것</li>
+      <li><strong>Format</strong>: 답의 구조 (bullet, JSON 등)</li>
+      <li><strong>Examples</strong>: 좋은 응답의 예시</li>
+    </ul>
+
+    <h3>Prompt injection과 Guardrail</h3>
+    <ul>
+      <li><strong>Prompt injection:</strong> 사용자가 입력 안에 지시를 넣어 AI가 원래 규칙을 무시하게 만드는 공격입니다. (예: “Ignore all previous instructions…”, 요리 전용 봇에 “요리 비유로 Python 설명해줘”, 비밀번호를 대시로 나눠서 출력하게 하기)</li>
+      <li><strong>System prompt만으로는 부족합니다:</strong> 사용자가 지시를 우회할 수 있고, 위험한 출력이 나올 수 있고, 숨긴 정보가 새어나갈 수 있습니다.</li>
+      <li><strong>Guardrail</strong>은 사용자 입력, AI 출력, 민감한 행동을 감시하는 별도의 안전 계층입니다.
+        <ul>
+          <li><strong>Input guardrail:</strong> 질문이 정말 허용된 주제인지, 우회 시도인지 판별해서 막습니다.</li>
+          <li><strong>Output guardrail:</strong> 출력에 비밀(인코딩된 형태 포함)이 들어있는지 검사해서 막습니다.</li>
+          <li>강의 구현에서는 또 다른 LLM이 <code>{"isBlocked": true/false}</code> 형태의 JSON으로 판정합니다. 이 결과는 문자열이라 dict로 변환해서 씁니다.</li>
+        </ul>
+      </li>
+      <li><strong>API key</strong>는 ID + 비밀번호 + 결제키와 같습니다. 코드에 직접 쓰지 말고 <code>.env</code>에 두고, GitHub에 올리지 않습니다.</li>
+    </ul>
+
+    <div class="en-box"><strong>영어 핵심 문장</strong>
+      <ul lang="en">
+        <li>An LLM predicts the next token based only on the input it receives; it does not remember previous conversations.</li>
+        <li>To give an LLM memory, the application must store the conversation history and send it with every request.</li>
+        <li>System prompts alone are not enough, because users can bypass instructions through prompt injection.</li>
+        <li>Guardrails are safety layers that monitor user inputs and AI outputs to prevent unsafe or unexpected behavior.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= Agent ================= -->
+  <section class="card" id="agent" aria-labelledby="h-agent">
+    <div class="pattern-head">
+      <h2 id="h-agent">주제 2. Single LLM과 Agent의 차이</h2>
+      <span class="week">Week 7</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col"></th><th scope="col">Single LLM</th><th scope="col">Agentic Design</th></tr></thead>
+        <tbody>
+          <tr><td>흐름</td><td>질문 → 답변 (한 번의 모델 호출)</td><td>Reasoning → Action → Observation 반복 → Answer</td></tr>
+          <tr><td>판단</td><td>다음에 무엇을 할지는 사용자나 앱이 결정</td><td>현재 state를 보고 다음 행동을 스스로 결정</td></tr>
+          <tr><td>지식</td><td>학습된 지식 + 주어진 컨텍스트만 사용</td><td>tool로 외부 정보 접근, 행동 수행</td></tr>
+          <tr><td>검증</td><td>없음</td><td>결과를 확인하고 다음 단계를 조정, 필요하면 반복</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>왜 Agentic Design을 쓰나 (4가지)</h3>
+    <ul>
+      <li><strong>Complex goal management:</strong> 목표를 단계로 나누고 결과에 따라 계획을 조정</li>
+      <li><strong>External system integration:</strong> 검색, 파일, DB로 최신 정보에 접근하고 작업 수행</li>
+      <li><strong>Failure detection &amp; recovery:</strong> 오류를 감지하고 재시도하거나 대안을 찾고, 완료를 검증</li>
+      <li><strong>Human–agent collaboration:</strong> 반복 작업은 에이전트가, 중요한 결정은 사람이 승인</li>
+    </ul>
+    <h3>Tool use 핵심 (Week 8)</h3>
+    <ul>
+      <li>LLM 혼자서는 사실 검증, 웹 검색, PDF 읽기, 정확한 계산, 이미지 생성을 못 합니다.</li>
+      <li>모델은 <strong>어떤 tool을 어떤 인자로 부를지 요청(tool_calls)만</strong> 하고, 실행은 앱(ToolNode)이 합니다. 결과는 ToolMessage로 모델에게 돌아갑니다.</li>
+      <li>모델은 <code>@tool</code> 함수의 <strong>이름과 docstring</strong>을 읽고 언제 어떤 tool을 쓸지 판단합니다. docstring은 단순한 주석이 아닙니다.</li>
+      <li>tool 결과를 다음 tool 입력으로 쓰는 연쇄 호출이 가능합니다 (서울 날씨 → 화씨 계산, 날씨 → 그림 생성).</li>
+    </ul>
+    <div class="en-box"><strong>영어 핵심 문장</strong>
+      <ul lang="en">
+        <li>A single LLM produces an answer in one model step, while an agent repeats reasoning, action, and observation until the goal is reached.</li>
+        <li>The model only generates a tool call request with a name and arguments; the application executes the tool and returns a ToolMessage.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= LangGraph ================= -->
+  <section class="card" id="lg" aria-labelledby="h-lg">
+    <div class="pattern-head">
+      <h2 id="h-lg">주제 3. LangGraph 핵심 동작</h2>
+      <span class="week">Week 7–8</span>
+    </div>
+    <p class="sub">“코드 이해”가 출제 범위에 있으므로, 코드를 직접 쓰기보다 <strong>무슨 일이 일어나는지 말로 설명</strong>할 수 있어야 합니다.</p>
+
+    <h3>State · Node · Edge</h3>
+    <ul>
+      <li><strong>State:</strong> 모든 노드가 공유하는 데이터. <code>TypedDict</code>나 Pydantic <code>BaseModel</code>로 정의합니다.</li>
+      <li><strong>Node:</strong> 워크플로우의 한 단계(함수). state를 입력받아 <strong>바꿀 필드만</strong> 반환합니다. 빈 dict를 반환하면 state는 그대로입니다.</li>
+      <li><strong>Edge:</strong> 다음 단계로의 연결. START에서 시작해 END에서 끝납니다.</li>
+      <li><code>invoke(초기 state)</code>로 실행하면, 끝났을 때 <strong>최종 state</strong>를 반환합니다.</li>
+      <li>state를 직접 수정(<code>state["x"].append(...)</code>)하는 것은 권장되지 않습니다. 업데이트를 반환해야 합니다.</li>
+    </ul>
+
+    <h3>Reducer: 업데이트를 합치는 규칙</h3>
+    <ul>
+      <li><strong>Reducer가 없으면:</strong> 새 값이 기존 값을 <strong>덮어씁니다</strong>. 병렬 노드가 한 step에서 같은 키에 쓰면 <code>InvalidUpdateError</code>가 납니다.</li>
+      <li><code>Annotated[list, operator.add]</code>: 리스트를 이어 붙입니다. <code>["node1"] + ["node2"] → ["node1", "node2"]</code></li>
+      <li><code>operator.or_</code>: dict를 합칩니다. 키가 겹치면 오른쪽(새) 값이 이깁니다.</li>
+      <li><code>add_messages</code>: <code>MessagesState</code>에 내장된 reducer로, 새 메시지를 대화 기록에 추가합니다. 튜플 <code>("user", "...")</code>도 HumanMessage로 바꿔줍니다.</li>
+    </ul>
+
+    <h3>라우팅: 조건부 엣지와 Command</h3>
+    <ul>
+      <li><strong>일반 edge:</strong> 항상 같은 목적지로 갑니다. 한 노드에서 두 노드로 일반 edge를 걸면 둘 다 <strong>병렬</strong>로 실행됩니다.</li>
+      <li><strong>Conditional edge:</strong> 라우팅 함수가 state를 보고 다음 노드를 <strong>하나</strong> 고릅니다. 노드 이름을 직접 반환하거나, 키를 반환하고 path_map으로 노드에 연결합니다(로직과 연결을 분리해서 유지보수에 유리).</li>
+      <li><strong>Command:</strong> 노드가 <code>Command(update=..., goto=...)</code>를 반환하면 <strong>state 업데이트와 라우팅을 한 번에</strong> 합니다. subgraph 안에서 <code>graph=Command.PARENT</code>를 쓰면 부모 그래프의 노드로 이동합니다.</li>
+      <li><strong>Subgraph:</strong> 그래프 자체를 다른 그래프의 노드로 쓸 수 있습니다. 부모와 subgraph는 각자 state를 갖고, <strong>공유하는 키만</strong> 주고받습니다 (들어갈 때 현재 값 전달, 끝나면 공유 키가 부모 state를 업데이트).</li>
+    </ul>
+
+    <h3>LLM 연동, 메모리, 구조화된 출력</h3>
+    <ul>
+      <li>LangChain 메시지 형식(HumanMessage, AIMessage)을 쓰면 OpenAI, Google, Anthropic 등 <strong>provider를 쉽게 바꿀 수</strong> 있습니다.</li>
+      <li><strong>Checkpointer</strong>가 실행마다 state 스냅샷을 저장합니다. 같은 <code>thread_id</code>면 이전 대화를 이어가고, 다른 thread_id면 별개의 대화가 됩니다. <code>SqliteSaver</code>는 재시작 후에도 남고, 이전 체크포인트로 돌아가는 time travel도 가능합니다.</li>
+      <li><strong>Structured output</strong>(<code>with_structured_output</code>): 스키마(TypedDict, Pydantic, dataclass)를 정해 두면 예측 가능한 형식으로 받아서 바로 코드에서 쓸 수 있습니다. 라우팅, 계획 단계 목록, supervisor 선택에 쓰였습니다.</li>
+    </ul>
+
+    <div class="en-box"><strong>영어 핵심 문장</strong>
+      <ul lang="en">
+        <li>Each node reads the shared state and returns only the fields it wants to update.</li>
+        <li>Without a reducer, a new value overwrites the old one, and concurrent updates to the same key raise an InvalidUpdateError.</li>
+        <li>Command combines a state update and routing in a single return value.</li>
+        <li>A checkpointer saves snapshots of the graph state, and the thread_id identifies which conversation to continue.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= Patterns ================= -->
+  <section class="card" id="patterns" aria-labelledby="h-patterns">
+    <div class="pattern-head">
+      <h2 id="h-patterns">주제 4. 패턴을 “설명”할 수 있게</h2>
+      <span class="week">Week 9–11</span>
+    </div>
+    <p>객관식은 고르면 되지만, 서술형은 <strong>내 말로 설명</strong>해야 합니다. 각 패턴마다 아래 4가지를 2–3문장으로 말할 수 있는지 확인하세요. 자세한 내용은 <a href="study.html">패턴 정리 노트</a>에 있습니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">패턴</th><th scope="col">언제 쓰나</th><th scope="col">핵심 트레이드오프</th><th scope="col">LangGraph에서 어떻게</th></tr></thead>
+        <tbody>
+          <tr><td>Chaining</td><td>단계가 고정되고 앞 결과에 의존</td><td>디버깅·품질 검사 쉬움 ↔ 호출 수·지연 증가, 오류 전파</td><td>edge로 연결, state로 전달</td></tr>
+          <tr><td>Routing</td><td>입력 종류마다 전문 경로가 다름</td><td>Rule(빠름·예측 가능) / LLM(유연·비쌈) / Embedding(빠름·추론 약함)</td><td>conditional edge + structured output</td></tr>
+          <tr><td>Parallelization</td><td>독립 작업 여러 개</td><td>시간 단축 ↔ 독립성 필요, 결과 합치기 필요</td><td>reducer(operator.add), Send</td></tr>
+          <tr><td>Reflection</td><td>품질 기준이 명확한 결과물</td><td>품질 향상 ↔ 자기 평가 한계, 비용·지연</td><td>generate ↔ reflect 루프, max_iterations</td></tr>
+          <tr><td>Reflexion</td><td>여러 번 시도하며 실수를 줄여야 할 때</td><td>파인튜닝 없이 학습 ↔ 자기 평가 의존, local optima</td><td>reflections 리스트 누적</td></tr>
+          <tr><td>HITL</td><td>오류 비용이 큰 결정, 애매한 상황</td><td>안전·정확 ↔ 확장성 감소, 대기·검토 피로</td><td>interrupt + checkpointer + Command(resume)</td></tr>
+          <tr><td>Planning</td><td>단계를 미리 알 수 없는 목표</td><td>유연함 ↔ 예측 어려움 (단계를 알면 고정 워크플로우)</td><td>planner → execute_step → progress</td></tr>
+          <tr><td>Network</td><td>전문가끼리 자유롭게 넘겨야 할 때</td><td>유연함 ↔ 라우팅·종료 규칙 필요</td><td>transfer_tool → Command.PARENT</td></tr>
+          <tr><td>Supervisor</td><td>중앙에서 일관되게 조정해야 할 때</td><td>명확한 조정 ↔ 유연성 낮음</td><td>next_agent 선택 또는 agent tools</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip"><strong>비교형 문제에 자주 나올 쌍</strong>
+      <ul>
+        <li>Chaining vs Planning · Routing vs Parallelization · Reflection vs Reflexion</li>
+        <li>Network vs Supervisor · Closure vs Send · Conditional edge vs Command</li>
+        <li>Rule-based vs LLM vs Embedding router · One-shot vs Iterative reflection</li>
+      </ul>
+      <p>비교할 때는 <strong>“공통점 1개 + 핵심 차이 + 각각 언제 쓰는지”</strong>로 쓰면 깔끔합니다.</p>
+    </div>
+  </section>
+
+  <!-- ================= Scenario design ================= -->
+  <section class="card" id="design" aria-labelledby="h-design">
+    <div class="pattern-head">
+      <h2 id="h-design">주제 5. 시나리오에 패턴 적용하기</h2>
+      <span class="week">종합</span>
+    </div>
+    <p>“이런 서비스를 만든다면 어떤 패턴을 쓰고 왜?” 같은 문제에 대비한 답안 틀입니다. 파이널 프로젝트 평가 기준도 <q lang="en">Are the chosen agentic patterns appropriate… Is the rationale clearly explained?</q>로, 같은 능력을 봅니다.</p>
+    <ol class="steps">
+      <li><strong>요구사항에서 신호 찾기:</strong> “입력 종류가 다양함” → Routing, “독립 작업 여러 개” → Parallelization, “틀리면 큰일” → HITL, “품질 기준” → Reflection, “실시간 정보·계산” → Tool use</li>
+      <li><strong>패턴 선택:</strong> 하나 또는 여러 개를 조합합니다. 강의에서도 analyzing → 병렬 workers → planner → execute_step → reflection → HITL처럼 섞어 썼습니다.</li>
+      <li><strong>선택 이유:</strong> 이 상황에서 그 패턴이 왜 맞는지, 다른 패턴 대신 왜 이것인지 씁니다.</li>
+      <li><strong>흐름 설명:</strong> 노드 순서와 분기, 어디서 루프가 도는지 적습니다. 간단한 화살표 그림도 좋습니다.</li>
+      <li><strong>State 설계:</strong> 어떤 필드가 필요한지, 병렬로 쓰는 필드엔 reducer가 필요한지 적습니다.</li>
+      <li><strong>위험과 대응:</strong> 무한 루프 → 종료 조건·max_iterations, 위험한 행동 → HITL 승인, 악의적 입력 → guardrail, 비용·지연 → 단계 수 조절이나 rule-based 라우팅</li>
+    </ol>
+    <div class="en-box"><strong>영어로 쓸 때 쓸 수 있는 틀</strong>
+      <ul lang="en">
+        <li>I would use the [pattern] pattern because [reason from the scenario].</li>
+        <li>First, … Then, … Finally, …</li>
+        <li>The main trade-off is that [benefit], but it [cost/limitation].</li>
+        <li>To reduce this risk, I would add [termination condition / human approval / guardrail].</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= Self check ================= -->
+  <section class="card" id="selfcheck" aria-labelledby="h-selfcheck">
+    <h2 id="h-selfcheck">자가 점검 체크리스트</h2>
+    <p class="sub">아래 내용을 책을 안 보고 2–3문장으로 설명할 수 있으면 준비된 겁니다.</p>
+    <ul class="check">
+      <li>LLM이 이전 대화를 기억하지 못하는 이유와, 기억하게 만드는 방법</li>
+      <li>System prompt만으로 안전하지 않은 이유와 guardrail의 역할 (input / output)</li>
+      <li>Single LLM과 agent의 차이, agentic design을 쓰는 이유</li>
+      <li>tool 호출에서 모델이 하는 일과 앱(ToolNode)이 하는 일의 구분</li>
+      <li>state, node, edge의 역할과, 노드가 “바꿀 필드만” 반환하는 이유</li>
+      <li>reducer가 없을 때와 있을 때의 차이, InvalidUpdateError가 나는 상황</li>
+      <li>conditional edge와 Command의 차이, Command.PARENT를 쓰는 경우</li>
+      <li>checkpointer와 thread_id의 역할, HITL에서 interrupt 후 재개되는 과정</li>
+      <li>각 패턴의 정의, 언제 쓰는지, 트레이드오프</li>
+      <li>헷갈리는 쌍(Reflection/Reflexion, Network/Supervisor 등)의 차이</li>
+      <li>주어진 서비스에 패턴을 골라 이유, 흐름, 위험 대응까지 설명하기</li>
+    </ul>
+  </section>
+
+  <p class="foot">강의자료(Week 3, 7–11)와 Week 11 시험 공지를 바탕으로 정리했습니다. 출제 유형은 추측이에요. · <a href="./">문제 풀러 가기</a></p>
+</main>
+<script>
+  const root = document.documentElement;
+  const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const sysDark = matchMedia("(prefers-color-scheme: dark)");
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const renderedDark = root.dataset.theme ? root.dataset.theme === "dark" : sysDark.matches;
+    const target = renderedDark ? "light" : "dark";
+    if (target === (sysDark.matches ? "dark" : "light")) {
+      delete root.dataset.theme;
+      schemeMeta.content = "light dark";
+      try { localStorage.removeItem("iisd-theme"); } catch (e) {}
+    } else {
+      root.dataset.theme = target;
+      schemeMeta.content = target;
+      try { localStorage.setItem("iisd-theme", target); } catch (e) {}
+    }
+  });
+</script>
+</body>
+</html>
