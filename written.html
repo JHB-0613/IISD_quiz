@@ -84,13 +84,32 @@
   .head-actions .btn { white-space: nowrap; }
 
   /* Sticky table of contents */
-  .toc {
+  .toc-wrap {
     position: sticky; top: 0; z-index: 5;
-    margin: 0 -16px 14px; padding: 8px 16px;
+    margin: 0 -16px 14px;
     background: var(--bg);
     border-bottom: 1px solid var(--line);
+  }
+  .toc {
+    padding: 8px 16px;
     display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
   }
+  .toc-arrow {
+    position: absolute; top: 0; bottom: 0; width: 56px;
+    display: flex; align-items: center; padding: 0 8px;
+    border: 0; color: var(--text); cursor: pointer; font: inherit;
+  }
+  .toc-arrow[hidden] { display: none; }
+  .toc-arrow.prev { left: 0; justify-content: flex-start; background: linear-gradient(to right, var(--bg) 55%, transparent); }
+  .toc-arrow.next { right: 0; justify-content: flex-end; background: linear-gradient(to left, var(--bg) 55%, transparent); }
+  .toc-arrow span {
+    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--card); font-size: 1rem; line-height: 1;
+    box-shadow: 0 1px 3px rgb(0 0 0 / .12);
+  }
+  .toc-arrow:hover span { border-color: var(--accent); color: var(--accent); }
+  .toc-arrow:focus-visible { outline: none; }
+  .toc-arrow:focus-visible span { outline: 3px solid var(--accent); outline-offset: 2px; }
   .toc::-webkit-scrollbar { display: none; }
   .toc a {
     flex: none; display: inline-flex; align-items: center; min-height: 36px;
@@ -193,17 +212,21 @@
     </div>
   </header>
 
-  <nav class="toc" aria-label="목차">
-    <a href="#scope">시험 범위</a>
-    <a href="#howto">답안 쓰는 법</a>
-    <a href="#llm">LLM 기초</a>
-    <a href="#agent">Agent란</a>
-    <a href="#lg">LangGraph</a>
-    <a href="#patterns">패턴 설명</a>
-    <a href="#design">시나리오 설계</a>
-    <a href="#selfcheck">자가 점검</a>
-    <a href="practice.html">예시 문제 →</a>
-  </nav>
+  <div class="toc-wrap">
+    <button class="toc-arrow prev" type="button" aria-label="목차 왼쪽으로 넘기기" hidden><span aria-hidden="true">‹</span></button>
+    <nav class="toc" aria-label="목차">
+      <a href="#scope">시험 범위</a>
+      <a href="#howto">답안 쓰는 법</a>
+      <a href="#llm">LLM 기초</a>
+      <a href="#agent">Agent란</a>
+      <a href="#lg">LangGraph</a>
+      <a href="#patterns">패턴 설명</a>
+      <a href="#design">시나리오 설계</a>
+      <a href="#selfcheck">자가 점검</a>
+      <a href="practice.html">예시 문제 →</a>
+    </nav>
+    <button class="toc-arrow next" type="button" aria-label="목차 오른쪽으로 넘기기" hidden><span aria-hidden="true">›</span></button>
+  </div>
 
   <!-- ================= Scope ================= -->
   <section class="card" id="scope" aria-labelledby="h-scope">
@@ -479,6 +502,25 @@
       try { localStorage.setItem("iisd-theme", target); } catch (e) {}
     }
   });
+</script>
+<script>
+/* TOC: left/right buttons for when the bar overflows (PC mouse users) */
+document.querySelectorAll('.toc-wrap').forEach(wrap => {
+  const nav = wrap.querySelector('.toc');
+  const prev = wrap.querySelector('.toc-arrow.prev');
+  const next = wrap.querySelector('.toc-arrow.next');
+  const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const update = () => {
+    prev.hidden = nav.scrollLeft <= 1;
+    next.hidden = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 1;
+  };
+  const step = dir => nav.scrollBy({ left: dir * nav.clientWidth * 0.7, behavior: smooth() });
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  nav.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(nav);
+  update();
+});
 </script>
 </body>
 </html>
