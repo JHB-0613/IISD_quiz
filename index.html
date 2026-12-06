@@ -146,6 +146,8 @@
   .cat .name { font-weight: 700; }
   .cat .meta { color: var(--muted); font-size: .85rem; }
   .cat.feature { background: var(--accent-weak); border-color: var(--accent); }
+  .study-link { color: inherit; text-decoration: none; margin-bottom: 12px; }
+  .study-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .progress {
     height: 6px;
@@ -271,6 +273,11 @@
       객관식 16문항(에이전트 패턴) + 서술형 2문항 · Closed-book, 펜 지참<br>
       아래 문제는 강의자료(Week 8–11)를 바탕으로 만든 <strong>예상 문제</strong>입니다. 실제 시험과 다를 수 있어요. 시험이 영어로 나오기 때문에 문제는 영어로 썼고, 답을 고르면 한글 해석과 지문별 해설이 나옵니다.
     </div>
+
+    <a class="cat feature study-link" href="study.html">
+      <span class="name">📘 패턴 정리 노트 먼저 보기</span>
+      <span class="meta">10가지 에이전트 패턴의 정의 · 흐름 · 장단점 · 시험 포인트를 한국어로 정리</span>
+    </a>
 
     <div class="card">
       <div class="stats-line" id="overall"></div>
@@ -2295,6 +2302,15 @@ $("resetBtn").addEventListener("click", () => {
 });
 
 renderHome();
+
+// study.html links here with ?cat=<id> to start that pattern's quiz directly.
+(() => {
+  const cat = new URLSearchParams(location.search).get("cat");
+  const c = CATS.find(x => x.id === cat);
+  if (!c) return;
+  history.replaceState(null, "", location.pathname);
+  startQuiz(shuffle(Q.map((q, i) => q.c === c.id ? i : -1).filter(i => i >= 0)), c.name, c.id);
+})();
 </script>
 </body>
 </html>
