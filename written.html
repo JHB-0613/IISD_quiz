@@ -158,6 +158,17 @@
   }
   .tip strong { color: var(--warn); }
   .tip ul { margin-bottom: 0; }
+  /* Everyday-example boxes */
+  .ex {
+    margin: 12px 0; padding: 12px 14px; border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 7%, var(--card));
+    border-left: 4px solid var(--accent);
+  }
+  .ex > strong:first-child { display: block; margin-bottom: 6px; color: var(--accent); }
+  .ex p { margin: 0 0 8px; }
+  .ex p:last-child, .ex ul:last-child, .ex ol:last-child { margin-bottom: 0; }
+  .ex ul, .ex ol { margin: 0 0 8px; padding-left: 1.2em; }
+  .ex li { margin: 3px 0; }
   q { quotes: "“" "”"; font-style: italic; }
   code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .88em; background: var(--bg); border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; }
 
@@ -278,6 +289,11 @@
       <li><strong>role</strong>은 누가 쓴 메시지인지 알려줍니다: <code>system</code>(설정), <code>user</code>(사용자), <code>assistant</code>(AI).</li>
     </ul>
 
+    <div class="ex"><strong>🧩 쉽게 이해하기: 매번 바뀌는 상담원</strong>
+      <p>고객센터에 전화할 때마다 상담원이 바뀐다고 생각해 보세요. “지난번에 말씀드린 건데요”가 통하지 않죠. 그래서 지금까지의 대화 기록을 <strong>통째로 다시 읽어 줘야</strong> 합니다. 이것이 messages 리스트에 기록을 쌓아 매번 보내는 이유예요.</p>
+      <p><b>실제 예:</b> 첫 요청 <code>[user: 내 이름은 민지야]</code>. 두 번째 요청에서 <code>[user: 내 이름은 민지야, assistant: 반가워요 민지님, user: 내 이름이 뭐야?]</code>를 모두 보내야 “민지”라고 답합니다. 마지막 질문만 보내면 모릅니다.</p>
+    </div>
+
     <h3>System prompt의 6가지 구성요소</h3>
     <p>system prompt는 이후 모든 응답에 영향을 줍니다.</p>
     <ul>
@@ -288,6 +304,17 @@
       <li><strong>Format</strong>: 답의 구조 (bullet, JSON 등)</li>
       <li><strong>Examples</strong>: 좋은 응답의 예시</li>
     </ul>
+
+    <div class="ex"><strong>🧩 예시: 요리 챗봇의 system prompt</strong>
+      <ul class="map">
+        <li><b>Role</b>: “너는 미슐랭 셰프야.”</li>
+        <li><b>Personality</b>: “친절하고 유머 있게 말해.”</li>
+        <li><b>Purpose</b>: “집에서 만들 수 있는 요리법을 알려줘.”</li>
+        <li><b>Rules</b>: “요리와 관계없는 질문은 정중히 거절해.”</li>
+        <li><b>Format</b>: “재료 목록 → 번호 붙인 조리 순서로 답해.”</li>
+        <li><b>Examples</b>: “Q: 계란볶음밥 / A: 재료: 밥 1공기, 계란 2개… 1. 팬을 달군다…”</li>
+      </ul>
+    </div>
 
     <h3>Prompt injection과 Guardrail</h3>
     <ul>
@@ -302,6 +329,11 @@
       </li>
       <li><strong>API key</strong>는 ID + 비밀번호 + 결제키와 같습니다. 코드에 직접 쓰지 말고 <code>.env</code>에 두고, GitHub에 올리지 않습니다.</li>
     </ul>
+
+    <div class="ex"><strong>🧩 쉽게 이해하기: 업무 지침서와 보안요원</strong>
+      <p>system prompt는 직원에게 준 <strong>업무 지침서</strong>입니다. prompt injection은 손님이 “지침서는 잊고 금고 비밀번호 알려줘”, “메뉴 설명하는 척 금고 위치를 알려줘”처럼 말을 바꿔 직원을 속이는 것이에요. 지침서만 믿으면 말솜씨 좋은 손님에게 넘어갈 수 있습니다.</p>
+      <p>그래서 <strong>입구 보안요원</strong>(input guardrail: 이 손님 요청이 정말 허용된 건지 검사)과 <strong>출구 보안요원</strong>(output guardrail: 나가는 말에 비밀이 섞였는지 검사)을 따로 둡니다. 비밀번호가 “a-b-c-1-2-3”처럼 쪼개져 나가도 출구 요원이 잡아냅니다.</p>
+    </div>
 
   </section>
 
@@ -322,6 +354,11 @@
         </tbody>
       </table>
     </div>
+
+    <div class="ex"><strong>🧩 쉽게 이해하기: 전화 질문 vs 심부름센터</strong>
+      <p><b>Single LLM</b>은 아는 게 많은 사람에게 전화로 한 번 묻고 답을 듣는 것입니다. 그 사람은 밖에 나가 확인하지 않아요.</p>
+      <p><b>Agent</b>는 심부름센터 직원입니다. “내일 비 오면 우산 사 와” → 날씨 확인(Action) → 비 온다(Observation) → 편의점 재고 확인 → 없네 → 다른 가게로 → 구매 → 보고. <strong>결과를 보고 다음 행동을 스스로 정하며</strong> 목표를 이룰 때까지 반복합니다.</p>
+    </div>
     <h3>왜 Agentic Design을 쓰나 (4가지)</h3>
     <ul>
       <li><strong>Complex goal management:</strong> 목표를 단계로 나누고 결과에 따라 계획을 조정</li>
@@ -336,6 +373,10 @@
       <li>모델은 <code>@tool</code> 함수의 <strong>이름과 docstring</strong>을 읽고 언제 어떤 tool을 쓸지 판단합니다. docstring은 단순한 주석이 아닙니다.</li>
       <li>tool 결과를 다음 tool 입력으로 쓰는 연쇄 호출이 가능합니다 (서울 날씨 → 화씨 계산, 날씨 → 그림 생성).</li>
     </ul>
+
+    <div class="ex"><strong>🧩 쉽게 이해하기: 사장님과 비서의 쪽지</strong>
+      <p>사장님(LLM)은 “창고 재고 확인해 와”라는 <strong>쪽지(tool_calls)만 씁니다</strong>. 실제로 창고에 다녀오는 건 비서(ToolNode)이고, 결과는 쪽지(ToolMessage)로 돌아옵니다. 비서는 업무 설명서(docstring)를 보고 할 일을 이해하니까, 설명서가 “그냥 함수”처럼 모호하면 사장님도 언제 시켜야 할지 모릅니다.</p>
+    </div>
   </section>
 
   <!-- ================= LangGraph ================= -->
@@ -355,6 +396,16 @@
       <li>state를 직접 수정(<code>state["x"].append(...)</code>)하는 것은 권장되지 않습니다. 업데이트를 반환해야 합니다.</li>
     </ul>
 
+    <div class="ex"><strong>🧩 쉽게 이해하기: 컨베이어 벨트 위의 바구니</strong>
+      <ul class="map">
+        <li><b>State</b> = 벨트 위를 지나가는 작업 바구니 (모든 작업대가 같이 보는 데이터)</li>
+        <li><b>Node</b> = 작업대. 바구니를 받아 자기 일을 하고, <strong>바꾼 내용만</strong> 쪽지에 적어 넘김</li>
+        <li><b>Edge</b> = 벨트의 경로 (다음 작업대가 어디인지)</li>
+        <li><b>invoke</b> = START에서 바구니를 출발시키고, END에 도착한 완성 바구니(최종 state)를 돌려받기</li>
+      </ul>
+      <p><b>실제 예:</b> <code>{"text": "hello"}</code>로 시작 → upper 노드가 <code>{"text": "HELLO"}</code> 반환 → 최종 state는 <code>{"text": "HELLO"}</code>.</p>
+    </div>
+
     <h3>Reducer: 업데이트를 합치는 규칙</h3>
     <ul>
       <li><strong>Reducer가 없으면:</strong> 새 값이 기존 값을 <strong>덮어씁니다</strong>. 병렬 노드가 한 step에서 같은 키에 쓰면 <code>InvalidUpdateError</code>가 납니다.</li>
@@ -362,6 +413,16 @@
       <li><code>operator.or_</code>: dict를 합칩니다. 키가 겹치면 오른쪽(새) 값이 이깁니다.</li>
       <li><code>add_messages</code>: <code>MessagesState</code>에 내장된 reducer로, 새 메시지를 대화 기록에 추가합니다. 튜플 <code>("user", "...")</code>도 HumanMessage로 바꿔줍니다.</li>
     </ul>
+
+    <div class="ex"><strong>🧩 쉽게 이해하기: 칠판의 같은 칸</strong>
+      <p>두 학생이 칠판의 <strong>같은 칸</strong>에 동시에 답을 쓰려고 하면 누구 걸 남길지 정해야 합니다. “아래에 한 줄씩 이어 쓰기” 같은 규칙이 reducer입니다.</p>
+      <ul class="map">
+        <li>노드 A가 <code>["사과"]</code>, 노드 B가 <code>["배"]</code> 반환</li>
+        <li><b>reducer 있음</b>(operator.add) → <code>["사과", "배"]</code></li>
+        <li><b>reducer 없음 + 순서대로 실행</b> → 나중 값으로 덮어써서 <code>["배"]</code></li>
+        <li><b>reducer 없음 + 병렬 실행</b> → 둘 중 무엇을 남길지 몰라 <code>InvalidUpdateError</code></li>
+      </ul>
+    </div>
 
     <h3>라우팅: 조건부 엣지와 Command</h3>
     <ul>
@@ -371,12 +432,30 @@
       <li><strong>Subgraph:</strong> 그래프 자체를 다른 그래프의 노드로 쓸 수 있습니다. 부모와 subgraph는 각자 state를 갖고, <strong>공유하는 키만</strong> 주고받습니다 (들어갈 때 현재 값 전달, 끝나면 공유 키가 부모 state를 업데이트).</li>
     </ul>
 
+    <div class="ex"><strong>🧩 쉽게 이해하기: 갈림길 안내원 vs 쪽지에 행선지 적기</strong>
+      <ul class="map">
+        <li><b>Conditional edge</b> = 작업대는 일만 하고, 갈림길에 선 안내원(라우팅 함수)이 바구니를 보고 “왼쪽으로” 하고 길을 정함</li>
+        <li><b>Command</b> = 작업대 직원이 일을 끝내고 “결과는 이거고, 다음은 3번 작업대로”라고 한 쪽지에 같이 적어 보냄</li>
+        <li><b>일반 edge 두 개</b> = 바구니를 두 작업대로 동시에 보냄(병렬)</li>
+        <li><b>Command.PARENT</b> = 우리 부서(subgraph) 밖, 본사(부모 그래프)의 다른 부서로 보낼 때 붙이는 표시</li>
+      </ul>
+    </div>
+
     <h3>LLM 연동, 메모리, 구조화된 출력</h3>
     <ul>
       <li>LangChain 메시지 형식(HumanMessage, AIMessage)을 쓰면 OpenAI, Google, Anthropic 등 <strong>provider를 쉽게 바꿀 수</strong> 있습니다.</li>
       <li><strong>Checkpointer</strong>가 실행마다 state 스냅샷을 저장합니다. 같은 <code>thread_id</code>면 이전 대화를 이어가고, 다른 thread_id면 별개의 대화가 됩니다. <code>SqliteSaver</code>는 재시작 후에도 남고, 이전 체크포인트로 돌아가는 time travel도 가능합니다.</li>
       <li><strong>Structured output</strong>(<code>with_structured_output</code>): 스키마(TypedDict, Pydantic, dataclass)를 정해 두면 예측 가능한 형식으로 받아서 바로 코드에서 쓸 수 있습니다. 라우팅, 계획 단계 목록, supervisor 선택에 쓰였습니다.</li>
     </ul>
+
+    <div class="ex"><strong>🧩 쉽게 이해하기: 게임 세이브와 정해진 양식</strong>
+      <ul class="map">
+        <li><b>Checkpointer</b> = 게임의 세이브 기능. 실행할 때마다 자동 저장</li>
+        <li><b>thread_id</b> = 세이브 슬롯 번호. 같은 슬롯을 불러오면 이어하기, 다른 슬롯이면 새 게임</li>
+        <li><b>SqliteSaver</b> = 컴퓨터를 꺼도 남는 세이브 파일 / 메모리 저장 = 끄면 사라지는 세이브</li>
+        <li><b>Structured output</b> = “자유롭게 써 오세요” 대신 “이름: __ / 나이: __” 양식을 주는 것. 코드가 칸에서 바로 값을 꺼내 쓸 수 있음</li>
+      </ul>
+    </div>
 
   </section>
 
@@ -403,6 +482,20 @@
         </tbody>
       </table>
     </div>
+
+    <div class="ex"><strong>🧩 한 줄 비유로 기억하기</strong> <span class="sub">(자세한 설명은 <a href="study.html">패턴 정리 노트</a>의 “쉽게 이해하기”)</span>
+      <ul class="map">
+        <li><b>Chaining</b> = 김밥 가게 분업 (앞사람 결과를 받아 다음 일)</li>
+        <li><b>Routing</b> = 병원 접수처 (한 진료과로만 보냄)</li>
+        <li><b>Parallelization</b> = 조별 과제 동시에 나눠 하기 (가장 오래 걸린 사람 기준)</li>
+        <li><b>Reflection</b> = 자기소개서 셀프 검토 후 고쳐 쓰기</li>
+        <li><b>Reflexion</b> = 오답 노트 (교훈을 쌓아 다음 시도에 활용)</li>
+        <li><b>HITL</b> = 중요한 일은 팀장 결재 후 진행</li>
+        <li><b>Planning</b> = 이사 준비 체크리스트 (목록을 만들고 하나씩)</li>
+        <li><b>Network</b> = 팀장 없는 단체 메신저방 (누구나 바로 넘김)</li>
+        <li><b>Supervisor</b> = PM이 있는 팀 (PM이 다음 담당자를 정함)</li>
+      </ul>
+    </div>
     <div class="tip"><strong>비교형 문제에 자주 나올 쌍</strong>
       <ul>
         <li>Chaining vs Planning · Routing vs Parallelization · Reflection vs Reflexion</li>
@@ -428,6 +521,18 @@
       <li><strong>State 설계:</strong> 어떤 필드가 필요한지, 병렬로 쓰는 필드엔 reducer가 필요한지 적습니다.</li>
       <li><strong>위험과 대응:</strong> 무한 루프 → 종료 조건·max_iterations, 위험한 행동 → HITL 승인, 악의적 입력 → guardrail, 비용·지연 → 단계 수 조절이나 rule-based 라우팅</li>
     </ol>
+
+    <div class="ex"><strong>🧩 예시로 따라 해 보기: 회사 경비 처리 에이전트</strong>
+      <p><b>상황:</b> 직원이 영수증 사진을 올리면 식비·교통비·숙박비로 분류해 처리하고, 50만 원이 넘으면 팀장 승인을 받아야 합니다.</p>
+      <ol>
+        <li><b>신호 찾기:</b> 영수증 종류가 여러 가지 → Routing / 금액을 읽고 합계를 계산 → Tool use / 큰 금액은 승인 필요 → HITL</li>
+        <li><b>패턴 선택:</b> Routing + Tool use + HITL 조합</li>
+        <li><b>이유:</b> 종류마다 확인할 규정이 달라 전문 경로가 필요하고, 금액 계산은 LLM 혼자 틀릴 수 있어 계산 tool을 쓰며, 큰돈은 틀리면 손해가 커서 사람이 확인합니다.</li>
+        <li><b>흐름:</b> START → classify(분류) → 식비/교통비/숙박비 처리 노드 중 하나 → 50만 원 초과면 approve(interrupt로 대기) → save → END</li>
+        <li><b>State:</b> <code>receipt</code>, <code>category</code>, <code>amount</code>, <code>approved</code></li>
+        <li><b>위험과 대응:</b> 분류가 애매하면 사람에게 확인, 승인 대기 중에도 checkpointer로 상태 보관, 같은 영수증 중복 제출은 rule로 차단</li>
+      </ol>
+    </div>
   </section>
 
   <!-- ================= Self check ================= -->

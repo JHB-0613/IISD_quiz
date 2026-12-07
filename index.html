@@ -237,6 +237,7 @@
   .feedback.ok { border-color: var(--ok); background: var(--ok-weak); }
   .feedback.bad { border-color: var(--bad); background: var(--bad-weak); }
   .feedback .verdict { font-weight: 700; margin-bottom: 4px; }
+  .feedback .ex { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); white-space: pre-line; }
   .feedback.ok .verdict { color: var(--ok); }
   .feedback.bad .verdict { color: var(--bad); }
   .nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
@@ -276,7 +277,7 @@
 
     <a class="cat feature study-link" href="study.html">
       <span class="name">📘 패턴 정리 노트 먼저 보기</span>
-      <span class="meta">10가지 에이전트 패턴의 정의 · 흐름 · 장단점 · 시험 포인트를 한국어로 정리</span>
+      <span class="meta">10가지 에이전트 패턴의 정의 · 쉬운 예시 · 흐름 · 장단점 · 시험 포인트를 한국어로 정리</span>
     </a>
     <a class="cat study-link" href="written.html">
       <span class="name">✍️ 서술형 대비 공부 정리</span>
@@ -284,7 +285,7 @@
     </a>
     <a class="cat study-link" href="practice.html">
       <span class="name">📝 서술형 예시 문제 12개</span>
-      <span class="meta">직접 답을 써 보고 모범 답안 · 채점 포인트 · 한국어 해석과 비교</span>
+      <span class="meta">직접 답을 써 보고 채점 포인트 · 쉬운 예시 · 모범 답안과 비교</span>
     </a>
 
     <div class="card">
@@ -1012,6 +1013,21 @@ const Q = [
    Per-option explanations, same order as Q and as each question's o[]
    (index 0 = correct answer).
 ------------------------------------------------------------------- */
+/* Everyday example per category, shown after answering */
+const EX = {
+ "chain": "김밥 가게 분업을 떠올리세요. 밥 짓기 → 재료 손질 → 말기 → 썰기처럼, 각 단계는 앞 단계가 넘겨준 결과만 받아 일합니다. 김밥이 터지면 '말기' 단계만 보면 되니 디버깅이 쉽지만, 단계가 많을수록 시간(호출 수)이 늘고 앞에서 틀리면 뒤까지 틀립니다.\n예: 블로그 글 = 개요 만들기 → 초안 쓰기 → 맞춤법 다듬기. 단계 사이에는 '주문서 양식'(구조화된 출력)이 있어야 다음 단계가 헷갈리지 않습니다.",
+ "route": "병원 접수처를 떠올리세요. '배가 아파요'는 내과, '발목을 삐었어요'는 정형외과로, 한 환자는 한 진료과로만 갑니다.\nRule-based = '결제는 1번, 배송은 2번' ARS(빠르고 예측 가능, 정해진 말만 이해) / LLM = 사람 접수 직원(유연, 느리고 비쌈) / Embedding = 예전에 비슷했던 질문과 가장 닮은 곳으로(빠름, 복잡한 추론 약함).",
+ "para": "조별 과제를 세 명이 동시에 나눠 하는 것과 같습니다. 서로 결과를 기다릴 필요 없는 일이어야 하고, 걸리는 시간은 가장 오래 걸린 사람 기준입니다(2분·3분·5분 → 순서대로 10분, 동시에 5분 + 합치는 시간).\nSend = 제출물이 30개면 채점자 30명을 그때그때 배정 / Reducer = 결과를 한 바구니에 모으는 규칙(없으면 같은 칸에 동시에 쓰다 충돌).",
+ "refl": "자기소개서를 내기 전에 체크리스트(질문에 답했나? 분량은? 맞춤법은?)로 스스로 검토하고 고쳐 쓰는 것입니다. generate(쓰기) ↔ reflect(비평)를 반복하고, 기준을 만족하거나 정한 횟수(max_iterations)가 되면 멈춥니다.\n한 번만 보면 one-shot, 여러 번이면 iterative. 내 글을 내가 보면 놓치는 게 있다는 점이 한계입니다.",
+ "rflx": "오답 노트를 떠올리세요. '단위를 안 써서 틀렸다'를 적어 두고 다음 시험 전에 읽어서 같은 실수를 피합니다. 노트는 계속 쌓입니다.\nReflection은 지금 답안지 한 장을 고치는 것(비평을 덮어씀), Reflexion은 교훈을 reflections 리스트에 누적해 다음 시도 프롬프트에 함께 넣는 것입니다.",
+ "hitl": "신입 사원이 메일을 보내기 전에 팀장 결재를 올리고, 답이 올 때까지 기다리는 것과 같습니다.\n결재 올리고 대기 = interrupt() / 팀장의 답 = Command(resume=...) / 서류 보관 서랍 = checkpointer / 서류 번호 = thread_id. 결재가 나면 서류를 처음부터 다시 펼치듯, 멈췄던 노드가 처음부터 다시 실행됩니다.\n송금·삭제·발송처럼 되돌리기 어려운 일에만 넣어야 합니다. 모든 단계에 넣으면 검토 피로가 생깁니다.",
+ "plan": "이사 준비 체크리스트를 떠올리세요. 먼저 할 일 목록(집 구하기, 이삿짐 예약, 짐 싸기, 주소 변경)을 만들고 하나씩 처리하며 체크합니다.\n목록 만들기 = planner / 항목 하나 처리 = execute_step / 체크하고 다음으로, 다 했으면 정리 = progress. 순서가 늘 같은 일(김밥 가게)이면 Chaining, 상황마다 할 일이 달라지면 Planning입니다.",
+ "net": "팀장 없는 단체 메신저방입니다. 디자이너가 일을 마치면 직접 '@개발자 부탁해요'라고 넘기고, 개발자도 필요하면 다시 돌려보냅니다. 누구나 누구에게나 넘길 수 있어 유연하지만, 둘이 계속 핑퐁하며 안 끝날 수 있어 종료 규칙이 필요합니다.\n'@개발자'로 넘기기 = transfer tool이 Command(goto=..., graph=Command.PARENT)를 반환하는 것.",
+ "sup": "PM이 있는 팀입니다. 모든 일이 PM을 거치고, PM이 '리서처 먼저', '이제 디자이너'처럼 다음 담당자를 고른 뒤 마지막에 결과를 모아 보고서를 씁니다.\n순서와 결과가 일관되고 끝이 분명하지만, PM이 모든 걸 판단해서 병목이 되고 유연성이 낮습니다. supervisor가 next_agent(또는 FINISH)를 고르는 구조입니다.",
+ "tool": "사장님(LLM)과 비서의 쪽지를 떠올리세요. 사장님은 '창고 재고 확인해 와'라는 쪽지(tool_calls: 이름 + 인자)만 쓰고, 실제로 다녀오는 건 비서(ToolNode)입니다. 결과는 쪽지(ToolMessage)로 돌아오고, 사장님은 그걸 보고 다음 지시를 하거나 답을 냅니다.\n쪽지가 있으면 비서에게, 없으면 끝 = tools_condition. 비서가 보는 업무 설명서 = @tool의 이름과 docstring.",
+ "mix": "패턴 고르기 문제는 문장 속 신호를 찾으면 됩니다.\n'문의 종류가 여러 가지' → 병원 접수처(Routing) / '서로 상관없는 일 여러 개' → 조별 과제 동시에(Parallelization) / '틀리면 큰일' → 팀장 결재(HITL) / '품질 기준이 있음' → 자소서 셀프 검토(Reflection) / '같은 실수 반복 방지' → 오답 노트(Reflexion) / '최신 정보·계산' → 비서 심부름(Tool use) / '할 일을 미리 모름' → 이사 체크리스트(Planning) / '단계가 고정' → 김밥 가게(Chaining)"
+};
+
 const OX = [
 /* ---- Prompt Chaining ---- */
 ["정답. 큰 작업을 전문화된 작은 단계로 나누고, 각 단계의 출력을 다음 단계의 입력으로 넘기는 것이 체인의 정의입니다.",
@@ -2236,6 +2252,11 @@ function paintAnswer() {
   const fb = $("feedback");
   fb.className = "feedback " + (ok ? "ok" : "bad");
   fb.replaceChildren(el("div", "verdict", ok ? "정답!" : "오답"), el("div", "sum-label", "핵심 정리"), el("div", null, q.e));
+  if (EX[q.c]) {
+    const ex = el("div", "ex");
+    ex.append(el("div", "sum-label", "🧩 쉽게 이해하기"), document.createTextNode(EX[q.c]));
+    fb.append(ex);
+  }
 }
 
 // Move focus to the new question so keyboard / screen-reader users start there.
